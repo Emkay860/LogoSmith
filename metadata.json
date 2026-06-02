@@ -1,0 +1,6 @@
+{
+  "name": "Animated Logo Designer",
+  "description": "An AI-powered design studio that generates custom company logos based on descriptions and animates them with custom motion effects, interactive controls, and styling presets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
