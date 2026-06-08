@@ -10,15 +10,21 @@ const PORT = 3000;
 
 app.use(express.json({ limit: "10mb" }));
 
-// Initialize Google GenAI client
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
+// Helper to lazily initialize Google GenAI with safety checks
+function getAiClient() {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY environment variable is missing. Please add it to your Vercel Project Settings (under Environment Variables) to enable the AI Logosmith Generator.");
+  }
+  return new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      headers: {
+        "User-Agent": "aistudio-build",
+      },
     },
-  },
-});
+  });
+}
 
 // Endpoint: Generate Vector SVG Logo using gemini-3.5-flash (Standard/Free model)
 app.post("/api/generate-logo", async (req, res) => {
@@ -62,7 +68,7 @@ Brand Profile:
 Response format: Return a structured JSON matching the database schema.
 `;
 
-    const response = await ai.models.generateContent({
+    const response = await getAiClient().models.generateContent({
       model: "gemini-3.5-flash",
       contents: prompt,
       config: {
@@ -132,7 +138,7 @@ Color scheme: ${colorPalette || "Vibrant high-contrast gradient, rich background
 The logo image should be perfectly centered with elegant negative space around it, clean typography representing the name, cinematic studio lighting, high resolution, vector emblem look, ultra-premium design aesthetic. ${additionalDetails ? `Special detail: ${additionalDetails}` : ""}`;
 
     // Note: Imagen models require a paid API Key, handle potential errors cleanly
-    const response = await ai.models.generateImages({
+    const response = await getAiClient().models.generateImages({
       model: "imagen-4.0-generate-001",
       prompt: prompt,
       config: {

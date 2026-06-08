@@ -41,12 +41,27 @@ export default function App() {
         body: JSON.stringify(profile),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || "Failed to generate brand logo asset.");
+      let responseText = "";
+      try {
+        responseText = await response.text();
+      } catch (err) {
+        throw new Error("Could not read response from server.");
       }
 
-      const data = await response.json();
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (jsonErr) {
+        if (!response.ok) {
+          throw new Error(`Server returned error status ${response.status}: ${responseText.substring(0, 160) || response.statusText}`);
+        } else {
+          throw new Error(`Failed to parse server response as JSON. Content: ${responseText.substring(0, 160)}`);
+        }
+      }
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to generate brand logo asset.");
+      }
       
       // Map response to our local state
       setLogo({
